@@ -16,7 +16,7 @@ Lesser General Public License for more details.
 #define DEFAULT_BG_COLOR 4      // DARK BLUE
 //#define DEFAULT_COLOR     0
 //#define DEFAULT_BG_COLOR  250
-#define DEFAULT_MODE      0      // VDU display mode (0-9)
+#define DEFAULT_MODE      2      // VDU display mode (0-9)
 #define NUMBER_OF_MODES  10      // number of VDU modes
 
 #define CURSOR_BLINK_INTERVAL_MS 400    // MS
@@ -85,7 +85,7 @@ void alterCursor(const cursor_shape_t);
 void moveCursor(const uint16_t, const uint16_t);
 
 void vduSaveCursor();
-void vduRestoreCursor();
+bool vduRestoreCursor();
 
 bool getAsScreenMode();
 void setAsScreenMode(const bool);

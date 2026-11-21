@@ -150,6 +150,15 @@ struct __attribute__((packed)) scheduler_info_t {
   uint8_t open_pipe[OPEN_MAX];
   uint8_t open_pipe_mode[OPEN_MAX];
 
+  // Appended shared diagnostics; existing offsets remain unchanged.
+  uint8_t console_focus_pid;
+
+  uint8_t pipe_io_gate;
+  uint8_t pipe_io_gate_owner;
+  uint8_t pipe_io_gate_wait_head;
+  uint8_t pipe_io_gate_wait_tail;
+  uint8_t pipe_io_gate_next[MAX_PROCS];
+
 };
 
 // Compile-time guards for the validated NEOX shared-state layout.
@@ -162,7 +171,13 @@ static_assert(offsetof(scheduler_info_t, proc_launch_line) == 0x014F,
               "NEOX shared layout: proc_launch_line offset mismatch");
 static_assert(offsetof(scheduler_info_t, system_ticks_lo) == 0x034F,
               "NEOX shared layout: system_ticks offset mismatch");
-static_assert(sizeof(scheduler_info_t) == 0x05BE,
+static_assert(offsetof(scheduler_info_t, console_focus_pid) == 0x05BE,
+              "NEOX shared layout: console_focus_pid offset mismatch");
+static_assert(offsetof(scheduler_info_t, pipe_io_gate) == 0x05BF,
+              "NEOX shared layout: pipe_io_gate offset mismatch");
+static_assert(offsetof(scheduler_info_t, pipe_io_gate_next) == 0x05C3,
+              "NEOX shared layout: pipe_io_gate_next offset mismatch");
+static_assert(sizeof(scheduler_info_t) == 0x05CB,
               "NEOX shared layout: scheduler_info_t size mismatch");
 
 static uint8_t SharedSpace[sizeof(scheduler_info_t)];
@@ -250,6 +265,7 @@ static const char* txt_wait_reason[] = {
 
 #define LOCK_ID_FILE_IO 0x00
 #define LOCK_ID_PROC    0x01
+#define LOCK_ID_PIPE_IO 0x02
 
 /// <summary>
 /// txt for open file types, must be compatible with kernel definition
@@ -303,6 +319,8 @@ static const char* waitObjectText(const uint8_t reason, const uint8_t object) {
       return "FIO";
     case LOCK_ID_PROC:
       return "PRC";
+    case LOCK_ID_PIPE_IO:
+      return "PIO";
     default:
       return "???";
     }
@@ -326,13 +344,20 @@ static const char* heldGateText(const uint8_t pid) {
     SharedInfo->file_io_gate != 0 && SharedInfo->file_io_gate_owner == pid;
   const bool holdsProc =
     SharedInfo->proc_gate != 0 && SharedInfo->proc_gate_owner == pid;
+  const bool holdsPipeIO =
+    SharedInfo->pipe_io_gate != 0 && SharedInfo->pipe_io_gate_owner == pid;
 
-  if (holdsFileIO && holdsProc)
-    return "BTH";
+  const uint8_t heldCount = (holdsFileIO ? 1 : 0) +
+                            (holdsProc ? 1 : 0) +
+                            (holdsPipeIO ? 1 : 0);
+  if (heldCount > 1)
+    return "MUL";
   if (holdsFileIO)
     return "FIO";
   if (holdsProc)
     return "PRC";
+  if (holdsPipeIO)
+    return "PIO";
 
   return "---";
 }
@@ -528,6 +553,11 @@ void dumpLockGates() {
     SharedInfo->proc_gate_owner,
     SharedInfo->proc_gate_wait_head,
     SharedInfo->proc_gate_wait_tail);
+  Serial1.printf("PIPE_IO  %02X  %02X    %02X   %02X\n",
+    SharedInfo->pipe_io_gate,
+    SharedInfo->pipe_io_gate_owner,
+    SharedInfo->pipe_io_gate_wait_head,
+    SharedInfo->pipe_io_gate_wait_tail);
   Serial1.printf("RP       %02X\n", SharedInfo->rp_lock);
 }
 

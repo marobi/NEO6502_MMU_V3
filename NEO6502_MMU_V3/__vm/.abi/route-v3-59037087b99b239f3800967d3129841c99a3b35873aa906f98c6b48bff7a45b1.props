@@ -1,0 +1,17 @@
+﻿<!-- VisualMicroParserAbi:v3:6503df63998a57b0f705f6dd427385e301c6b9928a2cb9f985ebc7e05701e3db:bc611f95abb5ecc14e5d042b39fe55f204da0bc0778098476194c1c295b3777b -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="VisualMicroParserAbi">
+    <_VisualMicroAbiFile>C:\Users\rien\OneDrive\source\repos\NEO6502_MMU_V3\NEO6502_MMU_V3\__vm\.abi\4694c89ee70eea8c9aad32def2bbfe2383c63fb5c1d02487ef39ffdab4edd19c.json</_VisualMicroAbiFile>
+    <_VisualMicroAbiGuard>C:\Users\rien\OneDrive\source\repos\NEO6502_MMU_V3\NEO6502_MMU_V3\__vm\.abi\.session-e3b42323d71b45cfb1bea452b377d5b2.guard</_VisualMicroAbiGuard>
+    <_VisualMicroAbiSession>18188:639308506759337143:56e4f169d2a245948a05edb8f0a9fecb</_VisualMicroAbiSession>
+    <_VisualMicroAbiTargetsPath>C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\</_VisualMicroAbiTargetsPath>
+    <_VisualMicroAbiProject>C:\Users\rien\OneDrive\source\repos\NEO6502_MMU_V3\NEO6502_MMU_V3\NEO6502_MMU_V3.vcxproj</_VisualMicroAbiProject>
+    <_VisualMicroAbiConfiguration>Release|ARM</_VisualMicroAbiConfiguration>
+  </PropertyGroup>
+  <Target Name="VisualMicroSelectParserAbi" AfterTargets="_SetLinuxISenseIdentifier" Condition="'$(ApplicationType)' == 'Linux' and '$(ConfigurationType)' == 'Application' and '$(MSBuildProjectFullPath)' == '$(_VisualMicroAbiProject)' and '$(Configuration)|$(Platform)' == '$(_VisualMicroAbiConfiguration)' and '$(VCTargetsPath)' == '$(_VisualMicroAbiTargetsPath)' and '$(_VisualMicroAbiSession)' != '' and '$([System.Environment]::GetEnvironmentVariable(`VisualMicroParserAbiSession`))' == '$(_VisualMicroAbiSession)' and Exists('$(_VisualMicroAbiFile)') and Exists('$(_VisualMicroAbiGuard)')">
+    <PropertyGroup>
+      <ToolsetISenseIdentifier Condition="'$(ToolsetISenseIdentifier)' == 'Linux;$(IntDir)iconfig.json'">Linux;C:\Users\rien\OneDrive\source\repos\NEO6502_MMU_V3\NEO6502_MMU_V3\__vm\.abi\4694c89ee70eea8c9aad32def2bbfe2383c63fb5c1d02487ef39ffdab4edd19c.json</ToolsetISenseIdentifier>
+      <ToolsetISenseIdentifier Condition="'$(ToolsetISenseIdentifier)' == 'Linux.x64;$(IntDir)iconfig.json*'">Linux.x64;C:\Users\rien\OneDrive\source\repos\NEO6502_MMU_V3\NEO6502_MMU_V3\__vm\.abi\4694c89ee70eea8c9aad32def2bbfe2383c63fb5c1d02487ef39ffdab4edd19c.json*</ToolsetISenseIdentifier>
+    </PropertyGroup>
+  </Target>
+</Project>

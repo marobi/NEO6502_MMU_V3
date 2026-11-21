@@ -12,7 +12,7 @@ Lesser General Public License for more details.
 */
 #pragma once
 
-#define VERSION "3.17.687"
+#define VERSION "3.17.692"
 
 #define USE_VALIDATION 0
 

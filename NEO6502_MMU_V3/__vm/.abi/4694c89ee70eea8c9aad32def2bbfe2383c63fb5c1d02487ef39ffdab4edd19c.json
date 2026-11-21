@@ -1,0 +1,16 @@
+{
+  "_visual_micro_abi": "vm-parser-abi-v1",
+  "target_sizes": {
+    "char_bit": 8,
+    "char": 1,
+    "short": 2,
+    "int": 4,
+    "long": 4,
+    "pointer": 4,
+    "default_new_alignment": 8
+  },
+  "size_t_type": "unsigned int",
+  "ptrdiff_t_type": "int",
+  "wchar_t_type": "unsigned int",
+  "predefines": {}
+}

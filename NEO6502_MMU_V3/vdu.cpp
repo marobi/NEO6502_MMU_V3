@@ -30,7 +30,7 @@ DVHSTX8 display(pinConfig, DVHSTX_RESOLUTION_640x480, false);
 static const vdu_mode_t vduModes[NUMBER_OF_MODES] = {
   {true,         cBLOCK,     true,       true,    false,    true,      true,        false,   false,    false,     true,  true  }, // Mode 0 text mode + block cursor + smoothscroll + sceen mode
   {true,         cUNDERLINE, true,       true,    false,    true,      true,        false,   false,    false,     true,  true  }, // Mode 1 text model + underline cursor + smoothscroll + sceen mode
-  {true,         cBLOCK,     true,       true,    false,    true,      false,       false,   false,    false,     true,  false }, // Mode 0 text mode + block cursor
+  {true,         cBLOCK,     true,       true,    false,    true,      false,       false,   false,    false,     true,  true  }, // Mode 0 text mode + block cursor + screen mode
   {true,         cUNDERLINE, true,       true,    false,    true,      false,       false,   false,    false,     true,  false }, // Mode 1 text model + underline cursor
   {false,        cUNDERLINE, false,      true,    false,    true,      false,       false,   false,    false,     true,  false }, // Mode 2 text mode no cursor
   {false,        cUNDERLINE, false,      true,    false,    false,     false,       false,   false,    false,     true,  false }, // Mode 3 text mode no cursor no scroll
@@ -812,24 +812,44 @@ void vduSaveCursor() {
 /// <summary>
 /// vdu restore cursor position at COL = 0
 /// taking care of scrolling
+/// return true if cursor was not moved, false if cursor was moved
 /// </summary>
-void vduRestoreCursor() {
-  if (gInEditmode) {
-    if (gSaveCursor.row == gCursor.row) {
-      if (gSaveCursor.row == (ROWS - 1)) {
-        hideCursor();
-        cmdScrollUp();
-        moveCursor(0, ROWS - 1);
-        showCursor();
-      }
-      else
-        moveCursor(0, gSaveCursor.row + 1);
-    }
-    else
-      moveCursor(0, gSaveCursor.row);
+bool vduRestoreCursor() {
+  bool retval = true;
 
-    gInEditmode = false;
+  /*
+   * Enter on the active input row advances to the next input row.  Make that
+   * new row the saved edit anchor immediately.  An empty command does not
+   * necessarily make the CPU emit CR/LF, so waiting for vduSaveCursor() would
+   * leave the anchor on the previous row and the next Enter would be mistaken
+   * for historical-line replay.
+   *
+   * The same normal-entry path is used when no edit anchor exists yet, which
+   * also establishes a valid anchor for the first command after boot.
+   */
+  if (!gInEditmode || (gSaveCursor.row == gCursor.row)) {
+    if (gCursor.row == (ROWS - 1)) {
+      hideCursor();
+      cmdScrollUp();
+      moveCursor(0, ROWS - 1);
+      showCursor();
+    }
+    else {
+      moveCursor(0, gCursor.row + 1);
+    }
+
+    gSaveCursor = gCursor;
+    gInEditmode = true;
+    retval = true;
   }
+  else {
+    /* Historical screen line selected: return to the active input row. */
+    moveCursor(0, gSaveCursor.row);
+    gInEditmode = false;
+    retval = false;
+  }
+
+  return retval;
 }
 
 /// <summary>
@@ -1142,10 +1162,10 @@ static const vdu_cmd_t ctrlTable[32] = {
 /// <param name="c"></param>
 /// <returns></returns>
 void vduPutc(const uint8_t c) {
+  vduMouseHideForVduUpdate();
+
   while (scrollActive)
     taskVDU();
-
-  vduMouseHideForVduUpdate();
 
   if (!vduMode->textMode) {
     display.setColor(currentColor, currentBGColor);
